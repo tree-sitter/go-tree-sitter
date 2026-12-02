@@ -22,11 +22,15 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.23"
+          cache-dependency-path: |
+            go.sum
+            tests/go.sum
 
       - name: Build
         run: go build -v ./...
 
       - name: Test
+        working-directory: tests
         run: go test -v ./...
 
   nix:

@@ -34,11 +34,19 @@
             version = "0.25.1";
 
             src = self;
+            modRoot = "tests";
 
             vendorHash = "sha256-6rj6oNohxBQt0LhIaHh3fQKHbNCsLsBkuPYNquHEVzE=";
             proxyVendor = true;
 
-            subPackages = [ "." ];
+            subPackages = [ ".." ];
+
+            checkPhase = ''
+              runHook preCheck
+              export GOFLAGS=''${GOFLAGS//-trimpath/}
+              go test ./...
+              runHook postCheck
+            '';
 
             meta = {
               description = "Go bindings for Tree-sitter parsing library";
