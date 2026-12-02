@@ -1,3 +1,8 @@
+// Package tree_sitter provides Go bindings for the Tree-sitter parsing library.
+//
+// The test suite contains [runnable examples] of the public API.
+//
+// [runnable examples]: https://github.com/tree-sitter/go-tree-sitter#running-the-tests
 package tree_sitter
 
 /*

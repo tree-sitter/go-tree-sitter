@@ -93,6 +93,8 @@ cd tests
 go test ./...
 ```
 
+The test module contains runnable examples of the public API. [Parser](tests/parser_test.go) · [Node](tests/node_test.go) · [Tree](tests/tree_test.go) · [TreeCursor](tests/tree_cursor_test.go) · [Queries](tests/query_test.go)
+
 [ci]: https://img.shields.io/github/actions/workflow/status/tree-sitter/go-tree-sitter/ci.yml?logo=github&label=CI
 [go version]: https://img.shields.io/github/go-mod/go-version/tree-sitter/go-tree-sitter
 [version]: https://img.shields.io/github/v/tag/tree-sitter/go-tree-sitter?label=version
