@@ -26,3 +26,17 @@ func TestSymbolMetadataChecks(t *testing.T) {
 		}
 	}
 }
+
+func TestLanguageLookupByName(t *testing.T) {
+	language := getLanguage("rust")
+
+	kind := language.IdForNodeKind("identifier", true)
+	assert.Equal(t, "identifier", language.NodeKindForId(kind))
+
+	field := language.FieldIdForName("name")
+	assert.Equal(t, "name", language.FieldNameForId(field))
+
+	assert.Zero(t, language.IdForNodeKind("not-a-rust-node-kind", true))
+	assert.Zero(t, language.FieldIdForName("not-a-rust-field-name"))
+	assert.Zero(t, language.FieldIdForName(""))
+}

@@ -2,6 +2,7 @@ package tree_sitter
 
 /*
 #cgo CFLAGS: -Iinclude -Isrc -std=c11 -D_POSIX_C_SOURCE=200112L -D_DEFAULT_SOURCE
+#include <stdlib.h>
 #include <tree_sitter/api.h>
 */
 import "C"
@@ -89,7 +90,9 @@ func (l *Language) NodeKindForId(id uint16) string {
 
 // Get the numeric id for the given node kind.
 func (l *Language) IdForNodeKind(kind string, named bool) uint16 {
-	return uint16(C.ts_language_symbol_for_name(l.Inner, C.CString(kind), C.uint32_t(len(kind)), C.bool(named)))
+	cKind := C.CString(kind)
+	defer C.free(unsafe.Pointer(cKind))
+	return uint16(C.ts_language_symbol_for_name(l.Inner, cKind, C.uint32_t(len(kind)), C.bool(named)))
 }
 
 // Check if the node type for the given numerical id is named (as opposed
@@ -121,7 +124,9 @@ func (l *Language) FieldNameForId(id uint16) string {
 
 // Get the numerical id for the given field name.
 func (l *Language) FieldIdForName(name string) uint16 {
-	return uint16(C.ts_language_field_id_for_name(l.Inner, C.CString(name), C.uint32_t(len(name))))
+	cName := C.CString(name)
+	defer C.free(unsafe.Pointer(cName))
+	return uint16(C.ts_language_field_id_for_name(l.Inner, cName, C.uint32_t(len(name))))
 }
 
 // Get the next parse state. Combine this with
