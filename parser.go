@@ -266,6 +266,16 @@ type payload[T any] struct {
 	cStrings []*C.char
 }
 
+// keep records the chunk just handed to the lexer and frees the earlier ones. The
+// lexer only reads its latest chunk, and it re-reads to EOF many times on some
+// inputs, so retaining every chunk until the parse ends grows memory quadratically.
+func (p *payload[T]) keep(s *C.char) {
+	for _, prev := range p.cStrings {
+		go_free(unsafe.Pointer(prev))
+	}
+	p.cStrings = append(p.cStrings[:0], s)
+}
+
 // This C function is passed to Tree-sitter as the input callback.
 //
 //export readUTF8
@@ -274,7 +284,7 @@ func readUTF8(_payload unsafe.Pointer, byteIndex C.uint32_t, position C.TSPoint,
 	payload.text = payload.callback(int(byteIndex), Point{uint(position.row), uint(position.column)})
 	*bytesRead = C.uint32_t(len(payload.text))
 	strbytes := C.CString(string(payload.text))
-	payload.cStrings = append(payload.cStrings, strbytes)
+	payload.keep(strbytes)
 	return strbytes
 }
 
@@ -384,7 +394,7 @@ func readUTF16LE(_payload unsafe.Pointer, byteOffset uint32, position C.TSPoint,
 	payload.text = payload.callback(int(byteOffset/2), Point{uint(position.row), uint(position.column / 2)})
 	*bytesRead = uint32(len(payload.text) * 2)
 	strbytes := cStringUTF16(payload.text)
-	payload.cStrings = append(payload.cStrings, strbytes)
+	payload.keep(strbytes)
 	return strbytes
 }
 
@@ -396,7 +406,7 @@ func readUTF16BE(_payload unsafe.Pointer, byteOffset uint32, position C.TSPoint,
 	payload.text = payload.callback(int(byteOffset/2), Point{uint(position.row), uint(position.column / 2)})
 	*bytesRead = uint32(len(payload.text) * 2)
 	strbytes := cStringUTF16(payload.text)
-	payload.cStrings = append(payload.cStrings, strbytes)
+	payload.keep(strbytes)
 	return strbytes
 }
 
@@ -571,7 +581,7 @@ func readCustomEncoding(_payload unsafe.Pointer, byteOffset C.uint32_t, position
 	payload.text = payload.callback(int(byteOffset), Point{uint(position.row), uint(position.column)})
 	*bytesRead = C.uint32_t(len(payload.text))
 	strbytes := C.CString(string(payload.text))
-	payload.cStrings = append(payload.cStrings, strbytes)
+	payload.keep(strbytes)
 	return strbytes
 }
 

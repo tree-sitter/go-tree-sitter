@@ -235,6 +235,38 @@ func TestParsingWithCustomUTF8Input(t *testing.T) {
 	assert.Equal(t, root.Child(0).Kind(), "function_item")
 }
 
+// Each read frees the previous chunk, so a lexer that touched an old chunk would
+// read freed memory. Tiny chunks force many reads, including the EOF rescans an
+// unterminated block comment causes.
+func TestParsingWithSmallChunksMatchesParse(t *testing.T) {
+	parser := NewParser()
+	defer parser.Close()
+	parser.SetLanguage(getLanguage("c"))
+
+	var b strings.Builder
+	for i := range 200 {
+		fmt.Fprintf(&b, "int f%d(void) { TRACE(x) puts(\"C:/logs/*.log\"); return %d; }\n", i, i)
+	}
+	b.WriteString("/* unterminated")
+	source := []byte(b.String())
+
+	want := parser.Parse(source, nil)
+	defer want.Close()
+
+	reads := 0
+	got := parser.ParseWithOptions(func(i int, _ Point) []byte {
+		reads++
+		if i >= len(source) {
+			return nil
+		}
+		return source[i:min(i+7, len(source))]
+	}, nil, &ParseOptions{ProgressCallback: func(ParseState) bool { return false }})
+	defer got.Close()
+
+	assert.Greater(t, reads, len(source)/7)
+	assert.Equal(t, want.RootNode().ToSexp(), got.RootNode().ToSexp())
+}
+
 func TestParsingWithCustomUTF16LEInput(t *testing.T) {
 	parser := NewParser()
 	defer parser.Close()
